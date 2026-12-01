@@ -14,7 +14,7 @@ materialDomain.air = 1;
 % Boundary condition on the outer circle: 'pec' or 'pmc'
 %   'pec' : boundary E_t / E_z DOFs are removed from the system
 %   'pmc' : nothing is removed (natural boundary condition)
-boundaryCondition = 'pmc';
+boundaryCondition = 'pec';
 
 outerRadius = 0.5;              % Outer boundary radius in mesh coordinate units
 boundaryTolerance = 1e-6;      % Mesh nodes are within 7e-8 of r = 0.5

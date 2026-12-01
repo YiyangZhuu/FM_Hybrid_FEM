@@ -14,7 +14,8 @@
 %   realEigenvalueTolerance   tolerance for the lossless realness check
 %                             (default 1e-8)
 %
-% The matrices A and B must already have PEC-constrained DOFs eliminated.
+% The matrices A and B must already have any constrained (e.g. PEC) DOFs
+% eliminated; for PMC the full matrices are passed.
 % This function does not derive or assemble either matrix.
 
 function modes = solve_beta_modes(A, B, sigma, numberOfModes, k0, options)
@@ -113,6 +114,7 @@ function modes = solve_beta_modes(A, B, sigma, numberOfModes, k0, options)
     modes.betaSquaredIsReal = betaSquaredIsReal;
     modes.shift = sigma;
     modes.n_eff = modes.beta ./ k0;
+    modes.k0 = k0;
 end
 
 function validate_matrices(A, B)

@@ -34,6 +34,11 @@ on the exterior boundary; duplicate records are preserved.
   identifies transverse edge and longitudinal nodal DOFs for those whose
   endpoints lie on the outer circle. It also returns the unconstrained global
   indices needed to eliminate PEC unknowns from the system.
+- `set_boundary_condition.m` selects the outer boundary condition,
+  `'pec'` (outer boundary DOFs eliminated) or `'pmc'` (nothing eliminated,
+  natural BC), and returns the `bc` struct with `freeGlobalIds` used by both
+  the solver and `plot_utils`. Choose it with `boundaryCondition` at the top
+  of `run_optical_fiber_modes.m`.
 - `fem_basis.m` provides first-order Nedelec edge functions, their scalar
   curls, first-order Lagrange shape functions and gradients, and degree-1/2
   triangle quadrature rules.
@@ -45,9 +50,20 @@ on the exterior boundary; duplicate records are preserved.
 - `solve_beta_modes.m` solves a generalized eigenvalue pencil `A*x =
   lambda*B*x` near a shift using standard shift-invert. It does not derive
   or assemble `A` and `B`; those must come from the weak-form derivation.
-- `plot_utils.m` exposes individual plotting actions for the transverse
-  magnitude, longitudinal magnitude, real longitudinal field, transverse
-  vectors, and total field. Its `plot_modes` action combines all five plots.
+- `plot_utils.m` exposes individual plotting actions: |E_t| per element,
+  |E_z|, Im(E_z) = beta*u (diverging colormap), H_z, E_t arrows, axial power
+  density S_z, |E|, and power fractions in core/cladding/air. Its `plot_modes`
+  action combines them. It also classifies the modes (TE01, TM01, HE11, ...,
+  `plot_utils('classify_modes', ...)`), scales each to unit power, rotates
+  degenerate pairs to a canonical orientation, and holds the study plots
+  (`plot_perturbation`, `plot_exact_comparison`, `plot_dispersion`,
+  `plot_boundary_table`).
+- `exact_rod_neff.m` solves the exact step-index characteristic equation
+  (TE, TM, HE) for the homogeneous rod.
+- `solve_fiber_modes.m` assembles and solves for given material parameters
+  and boundary condition; used by `run_fiber_studies.m`.
+- `run_fiber_studies.m` runs the report studies: FEM against exact, core
+  perturbation, PEC vs PMC, power fractions and the n_eff(k0) dispersion.
 
 ## Remaining mathematical work
 
