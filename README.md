@@ -18,7 +18,7 @@ on the exterior boundary; duplicate records are preserved.
 
 ## Files
 
-- `run_optical_fiber_modes.m` is the main workflow, organized into physical
+- `run_fiber_modes.m` is the main workflow, organized into physical
   and numerical parameters, mesh/material assignment, PEC identification,
   assembly, eigenvalue solving, and post-processing sections.
 - `load_fem_mesh.m` loads the mesh and constructs canonical global edges,
@@ -62,21 +62,18 @@ on the exterior boundary; duplicate records are preserved.
   (TE, TM, HE) for the homogeneous rod.
 - `solve_fiber_modes.m` assembles and solves for given material parameters
   and boundary condition; used by `run_fiber_studies.m`.
-- `run_fiber_studies.m` runs the report studies: FEM against exact, core
+- `run_fiber_comparison.m` runs the report studies: FEM against exact, core
   perturbation, PEC vs PMC, power fractions and the n_eff(k0) dispersion.
 
 ## Remaining mathematical work
 
-Confirm the weak-form derivation and the signs and placement of the four
-blocks in `calculate_integral.m`. Each case returns two 3-by-3 local matrices,
-the element contributions to `A` and `B` in the pencil `A*x = lambda*B*x`,
-where `lambda = -beta^2`.
+Confirm the derivation of the triangular fiber.
 
 ## Generalized eigenvalue solver
 
 Once the weak form is known to be linear in `beta^2`, identify matrices `A`
 and `B` such that `A*x = lambda*B*x` with `lambda = -beta^2`. Eliminate PEC
-DOFs from both matrices, then call:
+DOFs from both matrices, or keep the whole matrices if PMC boundary condition is considered, then call:
 
 ```matlab
 options.lossless = true;
