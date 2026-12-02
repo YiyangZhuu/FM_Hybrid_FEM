@@ -58,6 +58,9 @@ on the exterior boundary; duplicate records are preserved.
   degenerate pairs to a canonical orientation, and holds the study plots
   (`plot_perturbation`, `plot_exact_comparison`, `plot_dispersion`,
   `plot_boundary_table`).
+  Every plot is also saved as PNG and as editable .fig in the `plots` folder (for example
+  `Et_magnitude_PEC.png`, `Ez_PEC.png`, `Hz_PEC.png`); switch it off with
+  `struct('saveFigures', false)` as the fifth argument.
 - `exact_rod_neff.m` solves the exact step-index characteristic equation
   (TE, TM, HE) for the homogeneous rod.
 - `solve_fiber_modes.m` assembles and solves for given material parameters

@@ -46,6 +46,9 @@ function varargout = plot_utils(action, varargin)
 %                     (default: sqrt of the smallest permittivity in mesh)
 %     classifyTE/classifyTM  thresholds on E_z/(E_z+H_z) energy ratio below
 %                     which a mode is TE / above which it is TM (0.15/0.80)
+%     saveFigures     save every figure as PNG and .fig (default true)
+%     figureDirectory folder of the PNG files (default: plots next to this file)
+%     fileTag         text added to the file names, e.g. 'fiber' or 'rod'
 %     label           text added to the title of 'plot_power_fractions'
 %     perturbedModes, deltaEpsilon   inputs of 'plot_perturbation'
 %     exact           struct epsCore/epsOuter/radius for 'plot_exact_comparison'
@@ -183,6 +186,9 @@ function options = set_default_options(options, mesh)
     defaults.pairTolerance = 2e-3;
     defaults.classifyTE = 0.15;
     defaults.classifyTM = 0.80;
+    defaults.saveFigures = true;
+    defaults.figureDirectory = fullfile(fileparts(mfilename('fullpath')), 'plots');
+    defaults.fileTag = '';
     if isfield(mesh, 'relativePermittivity') && ...
             any(isfinite(mesh.relativePermittivity(:)))
         defaults.outerIndex = sqrt(min(mesh.relativePermittivity(:)));
@@ -535,6 +541,7 @@ function plot_transverse_magnitude(mesh, fields, modes, info, interfaceEdges, op
     draw_mode_panels(mesh, fields.EtMagnitude, 'element', modes, info, ...
         'Transverse field magnitude (unit power)', '|E_t|', interfaceEdges, ...
         options, false, false(size(fields.EtMagnitude, 2), 1), '', {});
+    save_figure(gcf, 'Et_magnitude', modes.boundaryCondition, options, [1300, 850]);
 end
 
 function plot_longitudinal_magnitude(mesh, fields, modes, info, interfaceEdges, options)
@@ -544,6 +551,7 @@ function plot_longitudinal_magnitude(mesh, fields, modes, info, interfaceEdges, 
     draw_mode_panels(mesh, fields.EzMagnitude, 'node', modes, info, ...
         'Longitudinal field magnitude (unit power)', '|E_z|', ...
         interfaceEdges, options, false, isTE, 'E_z \equiv 0 (TE mode)', {});
+    save_figure(gcf, 'Ez_magnitude', modes.boundaryCondition, options, [1300, 850]);
 end
 
 function plot_longitudinal_signed(mesh, fields, modes, info, interfaceEdges, options)
@@ -554,6 +562,7 @@ function plot_longitudinal_signed(mesh, fields, modes, info, interfaceEdges, opt
         'Longitudinal field Im(E_z) = \beta u (unit power)', ...
         'Im(E_z)', interfaceEdges, options, true, isTE, ...
         'E_z \equiv 0 (TE mode)', {});
+    save_figure(gcf, 'Ez', modes.boundaryCondition, options, [1300, 850]);
 end
 
 function plot_magnetic_longitudinal(mesh, fields, modes, info, interfaceEdges, options)
@@ -564,6 +573,7 @@ function plot_magnetic_longitudinal(mesh, fields, modes, info, interfaceEdges, o
         'Longitudinal magnetic field (unit power)', ...
         'Im(\eta_0 H_z)', interfaceEdges, options, true, isTM, ...
         'H_z \equiv 0 (TM mode)', {});
+    save_figure(gcf, 'Hz', modes.boundaryCondition, options, [1300, 850]);
 end
 
 function plot_power_density(mesh, fields, modes, info, interfaceEdges, options)
@@ -577,6 +587,7 @@ function plot_power_density(mesh, fields, modes, info, interfaceEdges, options)
     draw_mode_panels(mesh, fields.Sz, 'element', modes, info, ...
         'Axial power density S_z (unit power)', 'S_z', interfaceEdges, ...
         options, false, false(numberOfModes, 1), '', notes);
+    save_figure(gcf, 'Sz', modes.boundaryCondition, options, [1300, 850]);
 end
 
 function plot_total_magnitude(mesh, fields, modes, info, interfaceEdges, options)
@@ -585,6 +596,7 @@ function plot_total_magnitude(mesh, fields, modes, info, interfaceEdges, options
         'Total electric-field magnitude (unit power)', '|E|', ...
         interfaceEdges, options, false, ...
         false(size(fields.EMagnitude, 2), 1), '', {});
+    save_figure(gcf, 'E_magnitude', modes.boundaryCondition, options, [1300, 850]);
 end
 
 function plot_transverse_vectors(mesh, fields, modes, info, interfaceEdges, options)
@@ -618,6 +630,7 @@ function plot_transverse_vectors(mesh, fields, modes, info, interfaceEdges, opti
         finish_panel(ax, mesh, interfaceEdges, options, ...
             mode_title(mode, modes, info));
     end
+    save_figure(gcf, 'Et_vectorfield', modes.boundaryCondition, options, [1300, 850]);
 end
 
 function plot_power_fractions(fields, modes, info, options)
@@ -640,6 +653,7 @@ function plot_power_fractions(fields, modes, info, options)
     ylim([0 100]);
     legend({'core', 'cladding', 'air'}, 'Location', 'eastoutside');
     title(sprintf('%s (%s)', heading, modes.boundaryCondition));
+    save_figure(gcf, 'power_fractions', modes.boundaryCondition, options, [900, 550]);
 
     fprintf('\n%s (%s boundary)\n', heading, modes.boundaryCondition);
     fprintf('%-4s %-10s %9s %8s %9s %8s\n', 'mode', 'name', 'n_eff', ...
@@ -695,6 +709,7 @@ function plot_perturbation(mesh, fields, modes, info, options)
         'Location', 'northeastoutside');
     title(sprintf('Effect of the core, \\Delta\\epsilon_r = %.3g (%s)', ...
         options.deltaEpsilon, modes.boundaryCondition));
+    save_figure(gcf, 'core_perturbation', modes.boundaryCondition, options, [900, 550]);
 
     fprintf('\nFirst-order core perturbation (%s boundary)\n', ...
         modes.boundaryCondition);
@@ -749,6 +764,7 @@ function plot_exact_comparison(fields, modes, info, options)
     title(sprintf('FEM error against the exact rod solution, k_0 = %g (%s)', ...
         k0, modes.boundaryCondition));
     grid on;
+    save_figure(gcf, 'exact_comparison', modes.boundaryCondition, options, [900, 550]);
 
     fprintf('\nFEM versus exact characteristic equation, k0 = %g (%s)\n', ...
         k0, modes.boundaryCondition);
@@ -873,6 +889,7 @@ function plot_dispersion(data)
         ylabel(ax2, 'max |n_{eff}^{PEC} - n_{eff}^{PMC}|');
         title(ax2, 'Influence of the outer boundary condition');
     end
+    save_figure(gcf, 'dispersion', '', set_default_options(data, struct()), [900, 750]);
 end
 
 function plot_boundary_table(data)
@@ -897,18 +914,28 @@ function plot_boundary_table(data)
     fprintf('\n%s\n', heading);
     fprintf('%-4s %-6s %12s %12s %12s\n', 'mode', 'name', 'n_eff PEC', ...
         'n_eff PMC', '|difference|');
-    cells = cell(numberOfModes, 4);
+    rows = cell(numberOfModes + 1, 1);
+    rows{1} = sprintf('%-5s %-6s %12s %12s %14s', 'mode', 'name', ...
+        'n_eff PEC', 'n_eff PMC', '|difference|');
     for mode = 1:numberOfModes
         fprintf('%-4d %-6s %12.6f %12.6f %12.2e\n', mode, ...
             data.labels{mode}, pec(mode), pmc(mode), difference(mode));
-        cells(mode, :) = {data.labels{mode}, sprintf('%.6f', pec(mode)), ...
-            sprintf('%.6f', pmc(mode)), sprintf('%.2e', difference(mode))};
+        rows{mode + 1} = sprintf('%-5d %-6s %12.6f %12.6f %14.2e', mode, ...
+            data.labels{mode}, pec(mode), pmc(mode), difference(mode));
     end
 
+    % The table is drawn as text in an axes (not a uitable) so that it can
+    % be saved as a PNG.
     fig = figure('Name', heading, 'NumberTitle', 'off');
-    uitable(fig, 'Data', cells, ...
-        'ColumnName', {'mode', 'n_eff PEC', 'n_eff PMC', '|difference|'}, ...
-        'Units', 'normalized', 'Position', [0.03 0.05 0.94 0.9]);
+    ax = axes(fig, 'Position', [0 0 1 1]);
+    axis(ax, 'off');
+    text(ax, 0.04, 0.82, rows, 'Units', 'normalized', ...
+        'VerticalAlignment', 'top', 'FontName', 'FixedWidth', ...
+        'FontSize', 10, 'Interpreter', 'none');
+    text(ax, 0.04, 0.95, heading, 'Units', 'normalized', ...
+        'VerticalAlignment', 'top', 'FontWeight', 'bold', ...
+        'FontSize', 10, 'Interpreter', 'none');
+    save_figure(fig, 'PEC_vs_PMC_table', '', set_default_options(data, struct()), [700, 330]);
 end
 
 %% ------------------------------------------------------------------
@@ -1006,6 +1033,29 @@ function cmap = diverging_colormap(numberOfColors)
     blueHalf = (1 - t) * blue + t * white;
     redHalf = (1 - t) * white + t * red;
     cmap = [blueHalf; redHalf(2:end, :)];
+end
+
+function save_figure(figureHandle, baseName, suffix, options, sizePixels)
+    % Save a figure as <baseName>[_fileTag][_suffix].png and .fig in the figure folder.
+    if ~options.saveFigures
+        return;
+    end
+    name = baseName;
+    if ~isempty(options.fileTag)
+        name = [name, '_', options.fileTag];
+    end
+    if ~isempty(suffix)
+        name = [name, '_', suffix];
+    end
+    if ~exist(options.figureDirectory, 'dir')
+        mkdir(options.figureDirectory);
+    end
+    figureHandle.Position(3:4) = sizePixels;
+    drawnow;
+    file = fullfile(options.figureDirectory, name);
+    print(figureHandle, [file, '.png'], '-dpng', '-r200');
+    savefig(figureHandle, [file, '.fig']);
+    fprintf('saved %s (.png and .fig)\n', file);
 end
 
 function [numberOfRows, numberOfColumns] = tile_dimensions(numberOfModes)
